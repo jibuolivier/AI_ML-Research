@@ -1,0 +1,59 @@
+# Exclude REINFORCE results CSV
+results/reinforce_results.csv
+# Exclude PPO results CSV
+results/ppo_results.csv
+results/dqn_results.csv
+# Ignore docs folder
+docs/
+# Ignore analysis discussion file
+analysis_discussion.md
+# Ignore environment diagram
+environment_diagram.mmd
+# Python cache and environment
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.venv/
+.venv-1/
+env/
+venv/
+*.egg-info/
+pip-log.txt
+
+# Jupyter and notebook checkpoints
+.ipynb_checkpoints/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Results, logs, and outputs
+
+results/*.npz
+results/*.gif
+
+
+results/dqn_tensorboard/
+results/ppo_tensorboard/
+results/dqn_logs/
+results/ppo_logs/
+results/reinforce_logs/
+*.log
+
+# Exclude DQN results CSV
+results/dqn_results.csv
+
+# Model weights and checkpoints
+models/**/*.zip
+models/**/*.h5
+models/**/*.pth
+
+# Streamlit and FastAPI cache
+.streamlit/
+*.db
+
+# IDE/editor settings
+.vscode/
+.idea/
+*.swp
