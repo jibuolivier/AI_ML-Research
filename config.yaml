@@ -1,9 +1,9 @@
-# Settings for run_pipeline.py (simple "key: value" lines, read without extra packages)
+﻿# Settings for run_pipeline.py (simple "key: value" lines, read without extra packages)
 project: nuist-ai-rl-vaccine-cold-chain-delivery - reward hacking in RL vaccine delivery
 started: 2026-12-06
 
 # Short names of the numbered scripts in scripts/, in order (01, 02, ...)
-step_names: plots, tensorboard, bounds, figures, recheck, gif
+step_names: plots, tensorboard, bounds, figures, recheck, gif, seeds
 # What "python run_pipeline.py" runs with no step named (fast, about one minute, changes no training results)
 default_steps: plots, tensorboard, bounds, figures
 # Long steps that run only when you name them. Training writes into results/runs/<date_time>/,

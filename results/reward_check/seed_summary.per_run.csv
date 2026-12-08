@@ -1,0 +1,11 @@
+algorithm,reward,seed,return_,delivered,steps,completed
+PPO,corrected,0,1708.5,3,30,True
+DQN,original,0,217.0,0,200,False
+DQN,original,1,218.0,0,200,False
+DQN,original,2,170.0,0,200,False
+PPO,original,0,1335.0,2,200,False
+PPO,original,1,1176.0,2,200,False
+PPO,original,2,1343.0,2,200,False
+REINFORCE,original,0,70.0,0,200,False
+REINFORCE,original,1,170.0,0,200,False
+REINFORCE,original,2,166.0,0,200,False

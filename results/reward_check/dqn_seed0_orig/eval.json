@@ -1,0 +1,12 @@
+{
+ "picks": 1,
+ "deliveries": 0,
+ "collisions": 0,
+ "steps": 200,
+ "completed": false,
+ "ret": 216.99999999999892,
+ "algo": "dqn",
+ "seed": 0,
+ "fixed": false,
+ "long": false
+}

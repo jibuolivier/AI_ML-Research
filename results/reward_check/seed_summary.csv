@@ -1,0 +1,5 @@
+algorithm,reward,seeds,n,mean_return,sd_return,completed,mean_delivered
+PPO,corrected,0,1,1708.5,,1 / 1,3
+DQN,original,0 1 2,3,201.7,27.4,0 / 3,0
+PPO,original,0 1 2,3,1284.7,94.2,0 / 3,2
+REINFORCE,original,0 1 2,3,135.3,56.6,0 / 3,0
