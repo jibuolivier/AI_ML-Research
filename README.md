@@ -1,8 +1,10 @@
-﻿# Vaccine Cold-Chain Reinforcement Learning Project
+# Vaccine Cold-Chain Reinforcement Learning Project
 
 **An experimental study comparing DQN, PPO, and REINFORCE agents in a custom vaccine warehouse environment.**
 
 This repository implements and evaluates reinforcement-learning (RL) agents that control a 2D robot in an 8 x 8 warehouse. The robot must collect three vaccine boxes, avoid dynamic obstacles, and deliver the vaccines to one of two health-facility locations. It includes a Gymnasium environment, Pygame rendering, hyperparameter experiments, TensorBoard logging, result plots, a FastAPI results service, and a Streamlit dashboard.
+
+---
 
 ## Table of Contents
 
@@ -15,8 +17,13 @@ This repository implements and evaluates reinforcement-learning (RL) agents that
 - [Running the Project](#running-the-project)
 - [Experimental Results](#experimental-results)
 - [Reward Hacking Check](#reward-hacking-check)
+- [Supplementary Figures](#supplementary-figures-not-in-the-report)
 - [API and Dashboard](#api-and-dashboard)
 - [Reproducibility and Limitations](#reproducibility-and-limitations)
+- [Troubleshooting](#troubleshooting)
+- [Report](#report)
+
+---
 
 ## Research Objective
 
@@ -30,6 +37,8 @@ The project investigates whether deep RL can learn a reliable vaccine-picking an
 
 The work compares value-based and policy-gradient approaches rather than treating the result of a single training run as proof of superiority.
 
+---
+
 ## Project Highlights
 
 - Custom **Gymnasium** environment with a discrete six-action interface.
@@ -40,6 +49,8 @@ The work compares value-based and policy-gradient approaches rather than treatin
 - TensorBoard integration and ready-made visualization scripts.
 - FastAPI endpoints for experiment CSVs and result images.
 - Streamlit dashboard for browsing algorithm experiments and plots.
+
+---
 
 ## Environment
 
@@ -65,7 +76,7 @@ The observation is a normalized vector of length 196:
 | 4 | Pick up a vaccine |
 | 5 | Deliver a vaccine |
 
-### Reward Structure
+### Reward Structure (report Table 2)
 
 | Event | Reward |
 |---|---:|
@@ -84,6 +95,16 @@ The observation is a normalized vector of length 196:
 | Timeout with unfinished work | -20.0 |
 
 The episode terminates after all three deliveries or when 200 steps are reached.
+
+**Figure 3.** Layout of the warehouse at the start of every episode.
+
+![Figure 3. Warehouse layout](results/plots/fig03_warehouse_layout.png)
+
+Animation of the Pygame rendering (random actions):
+
+![Robot in the warehouse, random actions](results/random_agent_demo/random_agent_episode_6_with_delivery.gif)
+
+---
 
 ## Algorithms and Experiments
 
@@ -117,6 +138,21 @@ The policy-gradient script also provides a custom PyTorch REINFORCE implementati
 
 The searches in this repository are intentionally bounded: the scripts randomly select 10 parameter combinations from their larger parameter grids.
 
+### Configuration of the three agents (report Table 3)
+
+All three use an MLP with two hidden layers of 256 ReLU units.
+
+| | DQN | REINFORCE | PPO |
+|---|---|---|---|
+| Family | Value-based, off-policy | Policy gradient, on-policy | Actor-critic, on-policy |
+| Library | Stable-Baselines3 | Own PyTorch code | Stable-Baselines3 |
+| Variance control | Replay buffer, target network | Return standardisation | Value baseline, GAE, clipping |
+| Exploration | ε-greedy (decaying) | Stochastic policy | Stochastic policy + entropy bonus |
+| Training budget | 100,000 steps | 1,000–3,000 episodes | 200,000 steps |
+| Parallel environments | 4 | 1 | 4 |
+
+---
+
 ## Repository Structure
 
 ```text
@@ -147,6 +183,8 @@ The searches in this repository are intentionally bounded: the scripts randomly 
 |-- web/webapp.py                   # Streamlit dashboard
 `-- requirements.txt                # Recorded Python environment
 ```
+
+---
 
 ## Installation
 
@@ -183,6 +221,8 @@ python -m pip install streamlit imageio
 ```
 
 Run commands from the repository root so relative paths resolve correctly.
+
+---
 
 ## Running the Project
 
@@ -231,6 +271,8 @@ python main.py
 
 The demo menu expects a PPO model at `./models/pg/ppo_final.zip` and optional DQN model at `./models/dqn/final_model.zip`. The model directories are not present in every checkout, so train and save/export compatible model artifacts before using the demo.
 
+---
+
 ## Experimental Results
 
 The committed CSV files contain 10 randomly sampled configurations for each algorithm.
@@ -263,6 +305,73 @@ These values should be interpreted as experiment summaries rather than a statist
 
 For an A-grade or publication-quality evaluation, rerun each configuration with multiple seeds and report mean reward, standard deviation, minimum/maximum reward, success rate, and average delivered vaccines.
 
+### Results in the report
+
+**Table 4.** Summary of results over ten configurations per algorithm.
+
+| Algorithm | Runs > 1,507 (certain completion) | Runs > 1,000 | Best return | Median return |
+|---|---|---|---:|---:|
+| PPO | 2 / 10 | 6 / 10 | 1,786 | 1,308 |
+| DQN | 0 / 10 | 1 / 10 | 1,216 | 170 |
+| REINFORCE | 0 / 10 | 0 / 10 | 170.3 | 155 |
+
+Reference values: random agent −77 (SD 161); fastest completion 1,740; maximum without completion 1,507; maximum possible 2,792.
+
+**Figure 4.** Evaluation return of all thirty runs (dots) with medians (bars) and the computed reference levels.
+
+![Figure 4. All thirty runs and reference levels](results/plots/fig04_return_vs_reference_levels.png)
+
+**Table 5.** PPO hyperparameter runs (best configuration in bold).
+
+| # | LR | n_steps | Batch | Epochs | γ | λ | Clip | Entropy | Return |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | 0.0003 | 1,024 | 32 | 10 | 0.99 | 0.95 | 0.3 | 0.02 | −531.0 |
+| 2 | 0.0001 | 2,048 | 32 | 10 | 0.98 | 0.95 | 0.2 | 0.01 | 1,344.0 |
+| 3 | 0.0001 | 1,024 | 64 | 5 | 0.98 | 0.9 | 0.3 | 0.01 | −363.0 |
+| 4 | 0.0001 | 2,048 | 32 | 10 | 0.98 | 0.9 | 0.2 | 0.01 | 1,335.0 |
+| 5 | **0.0003** | **2,048** | **64** | **5** | **0.98** | **0.9** | **0.3** | **0.01** | **1,786.5** |
+| 6 | 0.0003 | 2,048 | 64 | 5 | 0.98 | 0.9 | 0.3 | 0.02 | 1,781.5 |
+| 7 | 0.0001 | 2,048 | 32 | 10 | 0.98 | 0.9 | 0.2 | 0.02 | 1,342.0 |
+| 8 | 0.0001 | 2,048 | 64 | 10 | 0.98 | 0.95 | 0.2 | 0.02 | −363.0 |
+| 9 | 0.0001 | 1,024 | 64 | 5 | 0.99 | 0.9 | 0.3 | 0.01 | 167.0 |
+| 10 | 0.0001 | 1,024 | 64 | 10 | 0.99 | 0.9 | 0.3 | 0.02 | 1,281.0 |
+
+**Figure 5.** PPO return by rollout length; the shaded zone can only be reached by completing the mission.
+
+![Figure 5. PPO return by rollout length](results/plots/fig05_ppo_return_by_rollout_length.png)
+
+**Table 6.** DQN hyperparameter runs (best configuration in bold).
+
+| # | LR | Buffer | Start | Batch | τ | γ | Train freq. | Grad. steps | Target upd. | Expl. frac. | Final ε | Return |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 0.0003 | 200,000 | 1,000 | 64 | 0.9 | 0.99 | 16 | 8 | 1,000 | 0.4 | 0.01 | 170.0 |
+| 2 | 0.0001 | 200,000 | 1,000 | 64 | 1 | 0.98 | 8 | 4 | 1,000 | 0.3 | 0.05 | 170.0 |
+| 3 | 0.0001 | 100,000 | 1,000 | 128 | 0.9 | 0.99 | 16 | 4 | 1,000 | 0.3 | 0.05 | 169.0 |
+| 4 | 0.0003 | 200,000 | 1,000 | 64 | 0.9 | 0.98 | 8 | 4 | 1,000 | 0.3 | 0.01 | 170.0 |
+| 5 | **0.0003** | **200,000** | **1,000** | **128** | **0.9** | **0.98** | **8** | **8** | **500** | **0.4** | **0.01** | **1,216.0** |
+| 6 | 0.0003 | 100,000 | 5,000 | 128 | 1 | 0.99 | 16 | 8 | 500 | 0.4 | 0.05 | 170.0 |
+| 7 | 0.0001 | 200,000 | 1,000 | 64 | 0.9 | 0.98 | 8 | 4 | 1,000 | 0.4 | 0.01 | 170.0 |
+| 8 | 0.0001 | 100,000 | 5,000 | 128 | 0.9 | 0.98 | 16 | 8 | 1,000 | 0.3 | 0.05 | 170.0 |
+| 9 | 0.0001 | 200,000 | 1,000 | 64 | 1 | 0.98 | 16 | 8 | 500 | 0.4 | 0.05 | 170.0 |
+| 10 | 0.0003 | 100,000 | 5,000 | 128 | 1 | 0.99 | 16 | 4 | 1,000 | 0.4 | 0.05 | 170.0 |
+
+**Table 7.** REINFORCE runs (best configuration in bold).
+
+| # | Learning rate | γ | Episodes | Mean return (last 10 episodes) |
+|---|---|---|---|---|
+| 1 | 0.001 | 0.99 | 3,000 | 170.0 |
+| 2 | 0.0005 | 0.98 | 1,000 | 114.8 |
+| 3 | 0.001 | 0.98 | 3,000 | 170.0 |
+| 4 | 0.001 | 0.98 | 1,000 | 128.1 |
+| 5 | **0.001** | **0.99** | **2,000** | **170.3** |
+| 6 | 0.0005 | 0.98 | 2,000 | 169.7 |
+| 7 | 0.0005 | 0.99 | 2,000 | 140.6 |
+| 8 | 0.0005 | 0.99 | 1,000 | 28.0 |
+| 9 | 0.001 | 0.98 | 2,000 | 169.7 |
+| 10 | 0.0005 | 0.98 | 3,000 | 130.5 |
+
+---
+
 ## Reward Hacking Check
 
 Two reward terms can be exploited. The +5 paid on every step while one box is left makes delay profitable, and the +1 for moving closer has no penalty for moving away, so stepping back and forth earns reward (200 x 1 - 200 x 0.05 - 20 = 170, the value most DQN and REINFORCE runs reached).
@@ -276,7 +385,58 @@ Two reward terms can be exploited. The +5 paid on every step while one box is le
 | Highest return without completing the mission | 1,507 |
 | Highest return overall (completes at step 200) | 2,792 |
 
+**Figure 6.** Cumulative return of the fastest delivery versus the reward-maximising (delaying) policy.
+
+![Figure 6. Fastest vs delaying policy](results/plots/fig06_fastest_vs_delaying_return.png)
+
 Only a return above 1,507 proves that all boxes were delivered. `scripts/05_check_reward_hacking.py` retrains a best configuration with a new seed and replays it, under the original reward or a corrected one (`--fixed`), for example `python run_pipeline.py recheck ppo 0 --fixed`.
+
+Seed rerun of the best PPO configuration (`results/reward_check/`, report Section 5.8):
+
+| Reward | Boxes delivered | Steps | Mission complete | Return |
+|---|---:|---:|---|---:|
+| Original, seed 0 | 2 | 200 | No | 1,335 |
+| Corrected, seed 0 | 3 | 30 | Yes | 1,709 |
+
+---
+
+## Supplementary Figures (not in the report)
+
+Extra plots from `results/plots/`, kept for transparency. They are not part of the report's argument.
+
+**Figure S1.** Evaluation return of the ten configurations of each algorithm (x-axis: configuration index 0–9).
+
+![Figure S1](results/plots/all_methods_reward_curves.png)
+
+**Figure S2.** Best evaluation return per algorithm.
+
+![Figure S2](results/plots/best_avg_reward_comparison.png)
+
+**Figure S3.** Evaluation return against learning rate.
+
+| DQN | PPO | REINFORCE |
+|---|---|---|
+| ![DQN](results/plots/dqn_avg_reward_vs_learning_rate.png) | ![PPO](results/plots/ppo_avg_reward_vs_learning_rate.png) | ![REINFORCE](results/plots/reinforce_avg_reward_vs_learning_rate.png) |
+
+**Figure S4.** Training loss from TensorBoard: DQN TD loss (left) and PPO total loss (right).
+
+| DQN | PPO |
+|---|---|
+| ![DQN loss](results/plots/dqn_objective_curve.png) | ![PPO loss](results/plots/ppo_loss_curve.png) |
+
+**Figure S5.** Policy entropy. Left: PPO, logged by Stable-Baselines3 as entropy *loss* (minus the entropy), so the rise from −1.76 to −1.16 means the policy became more decisive. Right: REINFORCE, mean entropy per training episode.
+
+| PPO (entropy loss) | REINFORCE (entropy) |
+|---|---|
+| ![PPO entropy loss](results/plots/ppo_entropy_curve.png) | ![REINFORCE entropy](results/plots/reinforce_entropy_curve.png) |
+
+**Figure S6.** REINFORCE training reward per episode, all logged runs one after another.
+
+![Figure S6](results/plots/reinforce_convergence_plot.png)
+
+Not shown: `dqn_convergence_plot.png` and `ppo_convergence_plot.png`. The training scripts record those episodes before `model.learn()`, so they show the untrained policy, not learning progress.
+
+---
 
 ## API and Dashboard
 
@@ -304,6 +464,8 @@ streamlit run web/webapp.py
 
 The dashboard lets the user select DQN, PPO, or REINFORCE and view experiment tables and available plots.
 
+---
+
 ## Reproducibility and Limitations
 
 - Set seeds and keep seeds constant across algorithms for a fairer comparison.
@@ -314,6 +476,23 @@ The dashboard lets the user select DQN, PPO, or REINFORCE and view experiment ta
 - Relative file paths require commands to be run from the repository root.
 - TensorBoard log directories and CSV outputs may be regenerated by rerunning experiments.
 - No license file is currently included.
+
+---
+
+## Troubleshooting
+
+- Run every command from the repository root, so relative paths resolve.
+- `ModuleNotFoundError`: install the requirements into the Python you run with (`python -m pip install -r requirements.txt`). On Windows with several Python versions, use the same one for both, for example `py -3.12 -m pip install -r requirements.txt` and `py -3.12 run_pipeline.py`.
+- `main.py` needs a trained model at `models/pg/ppo_final.zip`; models are not committed, so train one first.
+- `scripts/06_record_random_agent_gif.py` needs `imageio`, and the dashboard needs `streamlit`.
+
+---
+
+## Report
+
+This repository is the supplementary code of the course report *Applying Artificial Intelligence to Vaccine Cold-Chain Delivery: A Reinforcement Learning Comparison of DQN, REINFORCE and PPO* (Appendix A). Table and figure numbers in this README follow the report.
+
+---
 
 ## Acknowledgement
 
