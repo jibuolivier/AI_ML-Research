@@ -172,7 +172,8 @@ All three use an MLP with two hidden layers of 256 ReLU units.
 |   |-- 03_compute_reward_bounds.py        # Random agent, fastest delivery, reward bounds
 |   |-- 04_plot_report_figures.py          # Report Figures 3 to 6
 |   |-- 05_check_reward_hacking.py         # Seed reruns under the original and corrected reward
-|   `-- 06_record_random_agent_gif.py      # Random-agent GIF generation
+|   |-- 06_record_random_agent_gif.py      # Random-agent GIF generation
+|   `-- 07_summarise_seed_runs.py          # Table 8: summary of the seed reruns
 |-- results/
 |   |-- *_experiments.csv           # Hyperparameter experiment summaries
 |   |-- *_results.csv               # Per-episode metrics, if available
@@ -232,7 +233,7 @@ Run commands from the repository root so relative paths resolve correctly.
 python run_pipeline.py
 ```
 
-This runs steps 01 to 04 (plots, TensorBoard metrics, reward bounds, report figures) in about one minute and opens Figure 4. It does not retrain anything. Other options: `python run_pipeline.py list` shows the steps, `python run_pipeline.py bounds` runs one step, and `python run_pipeline.py step` pauses after each step. Every run writes a log in `logs/`.
+This runs steps 01 to 04 (plots, TensorBoard metrics, reward bounds, report figures) in about one minute and opens Figure 5 of the report. It does not retrain anything. Other options: `python run_pipeline.py list` shows the steps, `python run_pipeline.py bounds` runs one step, and `python run_pipeline.py step` pauses after each step. Every run writes a log in `logs/`.
 
 
 ### Train DQN
@@ -305,6 +306,16 @@ These values should be interpreted as experiment summaries rather than a statist
 
 For an A-grade or publication-quality evaluation, rerun each configuration with multiple seeds and report mean reward, standard deviation, minimum/maximum reward, success rate, and average delivered vaccines.
 
+### Training logs (report Figure 4)
+
+**Figure 4.** Training logs: (a) DQN loss, (b) PPO loss, (c) PPO entropy loss (minus the entropy), (d) REINFORCE entropy across all logged runs.
+
+| (a) DQN loss | (b) PPO loss |
+|---|---|
+| ![DQN loss](results/plots/dqn_objective_curve.png) | ![PPO loss](results/plots/ppo_loss_curve.png) |
+| **(c) PPO entropy loss** | **(d) REINFORCE entropy** |
+| ![PPO entropy loss](results/plots/ppo_entropy_curve.png) | ![REINFORCE entropy](results/plots/reinforce_entropy_curve.png) |
+
 ### Results in the report
 
 **Table 4.** Summary of results over ten configurations per algorithm.
@@ -317,9 +328,9 @@ For an A-grade or publication-quality evaluation, rerun each configuration with 
 
 Reference values: random agent −77 (SD 161); fastest completion 1,740; maximum without completion 1,507; maximum possible 2,792.
 
-**Figure 4.** Evaluation return of all thirty runs (dots) with medians (bars) and the computed reference levels.
+**Figure 5.** Evaluation return of all thirty runs (dots) with medians (bars) and the computed reference levels.
 
-![Figure 4. All thirty runs and reference levels](results/plots/fig04_return_vs_reference_levels.png)
+![Figure 5. All thirty runs and reference levels](results/plots/fig04_return_vs_reference_levels.png)
 
 **Table 5.** PPO hyperparameter runs (best configuration in bold).
 
@@ -336,9 +347,9 @@ Reference values: random agent −77 (SD 161); fastest completion 1,740; maximum
 | 9 | 0.0001 | 1,024 | 64 | 5 | 0.99 | 0.9 | 0.3 | 0.01 | 167.0 |
 | 10 | 0.0001 | 1,024 | 64 | 10 | 0.99 | 0.9 | 0.3 | 0.02 | 1,281.0 |
 
-**Figure 5.** PPO return by rollout length; the shaded zone can only be reached by completing the mission.
+**Figure 6.** PPO return by rollout length; the shaded zone can only be reached by completing the mission.
 
-![Figure 5. PPO return by rollout length](results/plots/fig05_ppo_return_by_rollout_length.png)
+![Figure 6. PPO return by rollout length](results/plots/fig05_ppo_return_by_rollout_length.png)
 
 **Table 6.** DQN hyperparameter runs (best configuration in bold).
 
@@ -372,6 +383,10 @@ Reference values: random agent −77 (SD 161); fastest completion 1,740; maximum
 
 ---
 
+**Figure 7.** REINFORCE training reward per episode, all logged runs in sequence.
+
+![Figure 7. REINFORCE training reward](results/plots/reinforce_convergence_plot.png)
+
 ## Reward Hacking Check
 
 Two reward terms can be exploited. The +5 paid on every step while one box is left makes delay profitable, and the +1 for moving closer has no penalty for moving away, so stepping back and forth earns reward (200 x 1 - 200 x 0.05 - 20 = 170, the value most DQN and REINFORCE runs reached).
@@ -385,18 +400,23 @@ Two reward terms can be exploited. The +5 paid on every step while one box is le
 | Highest return without completing the mission | 1,507 |
 | Highest return overall (completes at step 200) | 2,792 |
 
-**Figure 6.** Cumulative return of the fastest delivery versus the reward-maximising (delaying) policy.
+**Figure 8.** Cumulative return of the fastest delivery versus the reward-maximising (delaying) policy.
 
-![Figure 6. Fastest vs delaying policy](results/plots/fig06_fastest_vs_delaying_return.png)
+![Figure 8. Fastest vs delaying policy](results/plots/fig06_fastest_vs_delaying_return.png)
 
 Only a return above 1,507 proves that all boxes were delivered. `scripts/05_check_reward_hacking.py` retrains a best configuration with a new seed and replays it, under the original reward or a corrected one (`--fixed`), for example `python run_pipeline.py recheck ppo 0 --fixed`.
 
-Seed rerun of the best PPO configuration (`results/reward_check/`, report Section 5.8):
+**Table 8.** Best configurations retrained with three seeds (original reward), from `results/reward_check/seed_summary.csv`.
 
-| Reward | Boxes delivered | Steps | Mission complete | Return |
-|---|---:|---:|---|---:|
-| Original, seed 0 | 2 | 200 | No | 1,335 |
-| Corrected, seed 0 | 3 | 30 | Yes | 1,709 |
+| Algorithm | Seeds | Return (mean ± SD) | Missions completed | Boxes delivered (mean) |
+|---|---|---:|---|---:|
+| PPO | 0, 1, 2 | 1,284.7 ± 94.2 | 0 / 3 | 2 |
+| DQN | 0, 1, 2 | 201.7 ± 27.4 | 0 / 3 | 0 |
+| REINFORCE | 0, 1, 2 | 135.3 ± 56.6 | 0 / 3 | 0 |
+
+Search scores for comparison (Tables 5 to 7): PPO 1,786; DQN 1,216; REINFORCE 170.3. With the corrected reward (`--fixed`), PPO seed 0 delivered all three boxes in 30 steps (return 1,709).
+
+To repeat: `python run_pipeline.py recheck <algo> <seed>` for each run, then `python run_pipeline.py seeds`.
 
 ---
 
@@ -417,22 +437,6 @@ Extra plots from `results/plots/`, kept for transparency. They are not part of t
 | DQN | PPO | REINFORCE |
 |---|---|---|
 | ![DQN](results/plots/dqn_avg_reward_vs_learning_rate.png) | ![PPO](results/plots/ppo_avg_reward_vs_learning_rate.png) | ![REINFORCE](results/plots/reinforce_avg_reward_vs_learning_rate.png) |
-
-**Figure S4.** Training loss from TensorBoard: DQN TD loss (left) and PPO total loss (right).
-
-| DQN | PPO |
-|---|---|
-| ![DQN loss](results/plots/dqn_objective_curve.png) | ![PPO loss](results/plots/ppo_loss_curve.png) |
-
-**Figure S5.** Policy entropy. Left: PPO, logged by Stable-Baselines3 as entropy *loss* (minus the entropy), so the rise from −1.76 to −1.16 means the policy became more decisive. Right: REINFORCE, mean entropy per training episode.
-
-| PPO (entropy loss) | REINFORCE (entropy) |
-|---|---|
-| ![PPO entropy loss](results/plots/ppo_entropy_curve.png) | ![REINFORCE entropy](results/plots/reinforce_entropy_curve.png) |
-
-**Figure S6.** REINFORCE training reward per episode, all logged runs one after another.
-
-![Figure S6](results/plots/reinforce_convergence_plot.png)
 
 Not shown: `dqn_convergence_plot.png` and `ppo_convergence_plot.png`. The training scripts record those episodes before `model.learn()`, so they show the untrained policy, not learning progress.
 
