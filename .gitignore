@@ -57,3 +57,12 @@ models/**/*.pth
 .vscode/
 .idea/
 *.swp
+
+# run_pipeline.py: logs and new training runs stay on this computer
+logs/
+results/runs/
+
+# Report drafts and Word temporary files stay on this computer
+report/
+~$*
+*.tmp

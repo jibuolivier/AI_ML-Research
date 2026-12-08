@@ -7,6 +7,8 @@ import time
 import numpy as np
 import os
 import imageio
+import sys
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from environment.custom_env import WarehouseEnv
 
 

@@ -40,6 +40,12 @@ def update_results_csv(results_csv, losses, entropies):
         writer.writerows(rows)
 
 def main():
+    # paths below are relative to scripts/, so work from there whatever folder we are started in
+    os.chdir(os.path.dirname(os.path.abspath(__file__)))
+    for csv_path in (DQN_RESULTS_CSV, PPO_RESULTS_CSV):
+        if not os.path.exists(csv_path):
+            print(f'Skipped: {csv_path} not found (per-episode logs are only on the PC that trained the models).')
+            return
     # DQN (use latest run directory)
     import glob
     dqn_dirs = glob.glob('../results/dqn_tensorboard/DQN_*')

@@ -1,0 +1,17 @@
+# Settings for run_pipeline.py (simple "key: value" lines, read without extra packages)
+project: nuist-ai-rl-vaccine-cold-chain-delivery - reward hacking in RL vaccine delivery
+started: 2026-12-06
+
+# Short names of the numbered scripts in scripts/, in order (01, 02, ...)
+step_names: plots, tensorboard, bounds, figures, recheck, gif
+# What "python run_pipeline.py" runs with no step named (fast, about one minute, changes no training results)
+default_steps: plots, tensorboard, bounds, figures
+# Long steps that run only when you name them. Training writes into results/runs/<date_time>/,
+# so the CSV files behind the report tables are never overwritten.
+train_dqn: training/dqn_training.py
+train_pg: training/pg_training.py
+
+# Figure opened on screen after every run (path from the repository root)
+show_figure: results/plots/fig04_return_vs_reference_levels.png
+# tab = VS Code tab when started from the VS Code terminal, otherwise the Windows image viewer
+show_mode: tab

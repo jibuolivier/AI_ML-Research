@@ -1,0 +1,12 @@
+quantity,value,note
+random_agent_mean_return,-76.96,"1,000 random episodes, numpy seed 0"
+random_agent_sd_return,160.66,standard deviation of the same episodes
+random_agent_completions,0,"out of 1,000"
+fastest_completion_steps,25,breadth-first search
+fastest_completion_return,1739.75,undiscounted
+max_return_without_completion,1507.0,DP; any score below this can come from an agent that never finishes
+max_return_overall,2792.0,DP; policy completes at step 200: True
+fastest_discounted_return_gamma_0.98,1111.4,value an agent with this gamma sees
+delaying_discounted_return_gamma_0.98,358.6,"same, for the return-maximising policy"
+fastest_discounted_return_gamma_0.99,1390.7,value an agent with this gamma sees
+delaying_discounted_return_gamma_0.99,772.3,"same, for the return-maximising policy"
