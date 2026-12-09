@@ -27,7 +27,7 @@ def run_best_model():
     env = WarehouseEnv(render_mode="human")
     print("\nStarting demonstration...")
     print("Mission: Collect 3 vaccine boxes and deliver to health facilities")
-    print("Expected: 3/3 deliveries, ~1781 reward, ~30 steps")
+    print("Watch whether all 3 boxes are delivered: a high reward alone does not prove it (see report Section 5.5)")
 
     # Run demonstration episodes
     for episode in range(3):

@@ -11,6 +11,7 @@ import numpy as np
 from torch.distributions import Categorical
 import random
 import csv
+import shutil
 
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -33,7 +34,7 @@ class REINFORCEPolicy(nn.Module):
         x = torch.relu(self.fc2(x))
         return torch.softmax(self.fc3(x), dim=-1)
 
-def train_ppo_experiment(params, run_id):
+def train_ppo_experiment(params, run_id, save_path=None):
     os.makedirs("./models/pg/", exist_ok=True)
     os.makedirs("./results/ppo_logs/", exist_ok=True)
     env = make_vec_env(lambda: WarehouseEnv(), n_envs=4)
@@ -220,13 +221,20 @@ def main():
     ]
     random.shuffle(ppo_param_grid)
     ppo_param_grid = ppo_param_grid[:10]
+    best_ppo = None
     with open("./results/ppo_experiments.csv", "w", newline="") as f:
         writer = csv.writer(f)
         writer.writerow(list(ppo_param_grid[0].keys()) + ["avg_reward"])
         for i, params in enumerate(ppo_param_grid):
             print(f"PPO Experiment {i+1}/10: {params}")
-            avg_reward = train_ppo_experiment(params, i)
+            run_path = f"./models/pg/ppo_run{i+1}"
+            avg_reward = train_ppo_experiment(params, i, save_path=run_path)
             writer.writerow(list(params.values()) + [avg_reward])
+            if best_ppo is None or avg_reward > best_ppo[0]:
+                best_ppo = (avg_reward, run_path)
+    # keep the best PPO run as the model that main.py loads
+    shutil.copyfile(best_ppo[1] + ".zip", "./models/pg/ppo_final.zip")
+    print(f"Best PPO run ({best_ppo[0]:.1f}) saved to models/pg/ppo_final.zip")
     # REINFORCE Experiments
     reinforce_param_grid = [
         {

@@ -6,6 +6,10 @@ import os
 import pandas as pd
 import matplotlib.pyplot as plt
 
+# large text so the plots stay readable when printed small in the report (Figures 4 and 7)
+plt.rcParams.update({"font.size": 16, "axes.labelsize": 18, "xtick.labelsize": 14,
+                     "ytick.labelsize": 14, "legend.fontsize": 14})
+
 algos = [
     ("DQN", "results/dqn_experiments.csv", "learning_rate"),
     ("REINFORCE", "results/reinforce_experiments.csv", "learning_rate"),
@@ -70,9 +74,8 @@ if os.path.exists(dqn_path):
     if "loss" in dqn_df.columns:
         plt.figure(figsize=(8,5))
         plt.plot(dqn_df["loss"], label="DQN Loss")
-        plt.xlabel("Step/Episode")
+        plt.xlabel("Logged entry")
         plt.ylabel("Loss")
-        plt.title("DQN Objective Curve (Loss)")
         plt.legend()
         plt.tight_layout()
         plt.savefig(os.path.join(plots_dir, "dqn_objective_curve.png"))
@@ -83,9 +86,8 @@ if os.path.exists(dqn_path):
     if "entropy" in dqn_df.columns and not dqn_df["entropy"].isnull().all():
         plt.figure(figsize=(8,5))
         plt.plot(dqn_df["entropy"], label="DQN Entropy", color="green")
-        plt.xlabel("Step/Episode")
+        plt.xlabel("Logged entry")
         plt.ylabel("Entropy")
-        plt.title("DQN Entropy Curve")
         plt.legend()
         plt.tight_layout()
         plt.savefig(os.path.join(plots_dir, "dqn_entropy_curve.png"))
@@ -101,9 +103,8 @@ for algo in ["REINFORCE", "PPO"]:
         if "entropy" in df.columns and not df["entropy"].isnull().all():
             plt.figure(figsize=(8,5))
             plt.plot(df["entropy"], label=f"{algo} Entropy")
-            plt.xlabel("Step/Episode")
-            plt.ylabel("Entropy")
-            plt.title(f"{algo} Entropy Curve")
+            plt.xlabel("Logged entry")
+            plt.ylabel("Entropy loss" if algo == "PPO" else "Entropy")
             plt.legend()
             plt.tight_layout()
             plt.savefig(os.path.join(plots_dir, f"{algo.lower()}_entropy_curve.png"))
@@ -113,9 +114,8 @@ for algo in ["REINFORCE", "PPO"]:
         if algo == "PPO" and "loss" in df.columns and not df["loss"].isnull().all():
             plt.figure(figsize=(8,5))
             plt.plot(df["loss"], label="PPO Loss", color="red")
-            plt.xlabel("Step/Episode")
+            plt.xlabel("Logged entry")
             plt.ylabel("Loss")
-            plt.title("PPO Loss Curve")
             plt.legend()
             plt.tight_layout()
             plt.savefig(os.path.join(plots_dir, "ppo_loss_curve.png"))
@@ -130,9 +130,8 @@ for algo in ["DQN", "REINFORCE", "PPO"]:
         if "reward" in df.columns:
             plt.figure(figsize=(8,5))
             plt.plot(df["reward"], label=f"{algo} Reward")
-            plt.xlabel("Step/Episode")
+            plt.xlabel("Episode (all logged runs in sequence)")
             plt.ylabel("Reward")
-            plt.title(f"{algo} Convergence Plot (Reward)")
             plt.legend()
             plt.tight_layout()
             plt.savefig(os.path.join(plots_dir, f"{algo.lower()}_convergence_plot.png"))
